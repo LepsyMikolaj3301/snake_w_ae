@@ -85,6 +85,7 @@ class SnakeEvolution:
         population_size: int,
         process_num: int | None = None,
         snapshot_every: int = 10,
+        log_to_json = False
     ) -> None:
         self.seeds = seeds
         self.population_size = population_size
@@ -93,6 +94,8 @@ class SnakeEvolution:
         print(f"CPU USED: {self.process_num}")
         self.snapshot_every = snapshot_every
         self.best_generations_n_entities = {}
+        self.log_to_file = log_to_json
+        
                 
     # Wybór populacji początkowej (randn genomu)
     @staticmethod
@@ -124,6 +127,18 @@ class SnakeEvolution:
             g.fitness = f
             g.moves_made = mm
     
+    # krzyzowanie 
+    def crossover(self, population):
+        # new pop
+        new_pop = []
+
+        for pop in population:
+            for pop in population[::-1]:
+                new_pop.append(np.mean(pop.weights, pop.weights))
+        return new_pop
+    
+
+    
     def next_generation(self, population: list[SnakeEntity]) -> list[SnakeEntity]:
         # SELEKCJA OSOBNIKÓW (elityzm oraz mutacja)
         # sortowanie populacji po fitnesie
@@ -131,6 +146,9 @@ class SnakeEvolution:
         ELITE_COUNT = max(1, int(0.05 * self.population_size))
         new_population = [copy.deepcopy(g) for g in population_sorted[:ELITE_COUNT]]
         
+        
+        # last parent
+        last_parent = None
         while len(new_population) < self.population_size:
             # wybieranie losowo 2 osobników z top 50% do krzyżowania
             parent = random.choice(population_sorted[:len(population_sorted)//2])
@@ -148,9 +166,11 @@ class SnakeEvolution:
             print(n_best_snakes[n].moves_made)
         
         if gen % self.snapshot_every == 0:
-            self.best_generations_n_entities[gen] = n_best_snakes
-        
-            
+            # self.best_generations_n_entities[gen] = n_best_snakes
+            if self.log_to_file:
+                for i, snake in enumerate(n_best_snakes):
+                    save_snake_entity(snake, f"best_gen_{gen}_snake_{i}.pkl")
+                
     def evolve(self, generations, n_best_snakes_num):
         for gen in range(generations):
             self.evaluate_population(gen)
@@ -169,4 +189,5 @@ if __name__ == "__main__":
         snapshot_every=1)
     
     snake_evol.evolve(25, 16)
+    
     print("mimimimimi")

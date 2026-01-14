@@ -183,13 +183,13 @@ class SnakeRenderer:
                     pygame.quit()
                     return
             
-            print("Everyones Move", everyones_move)
+            # print("Everyones Move", everyones_move)
             for move, game in zip(everyones_move, self.mltpl_games):
                 if game.alive and move != None:
-                    print("Still alive")
+                    # print("Still alive")
                     game.step(int(move))
                 else:
-                    print("Dead")
+                    # print("Dead")
                     game.snake.clear()
                     
             self.draw_games()
